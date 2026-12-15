@@ -2,6 +2,8 @@
 
 A browser-based trainer for an Android exam (Kotlin and Jetpack Compose) with multiple-select questions (MSQ). It includes 82 questions, 24 flashcards and 31 true/false "trap" statements.
 
+**[Open the live site](https://imankai.github.io/mobile-exam-prep/)**
+
 It is a static site in plain HTML, CSS and JavaScript, with no build step and no dependencies. The interface and explanations are in Russian; the questions are in English, like the exam itself.
 
 ## Features
