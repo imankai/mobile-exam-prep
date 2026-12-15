@@ -29,10 +29,11 @@ document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('clic
 const cfg={src:'all',topics:null,mode:'train',shuffle:true};
 let run=null; // {list,i,sel,checked,answers,mode,t0}
 const SECS=[...new Set(QS.map(q=>q.sec))];
+const EXAMS=[...new Set(QS.map(q=>q.exam))].sort((a,b)=>a-b);
+const EXAM_NOTE={2:' (лабы)'};
 const lastOk=q=>st.q[q.id]&&st.q[q.id].last===true;
 const pool=()=>QS.filter(q=>{
-  if(cfg.src==='1'&&q.exam!==1)return false;
-  if(cfg.src==='2'&&q.exam!==2)return false;
+  if(EXAMS.includes(+cfg.src)&&q.exam!==+cfg.src)return false;
   if(cfg.src==='wrong'&&!(st.q[q.id]&&st.q[q.id].last===false))return false;
   if(cfg.src==='new'&&st.q[q.id])return false;
   return !cfg.topics||cfg.topics.has(q.sec);
@@ -44,7 +45,7 @@ function viewSetup(){
   const tried=Object.keys(st.q).length;
   const wrong=QS.filter(q=>st.q[q.id]&&st.q[q.id].last===false).length;
   if(!cfg.topics)cfg.topics=new Set(SECS);
-  const srcs=[['all','Все ('+QS.length+')'],['1','Экзамен 1'],['2','Экзамен 2 (лабы)'],['wrong','Мои ошибки ('+wrong+')'],['new','Ещё не решал ('+(QS.length-tried)+')']];
+  const srcs=[['all','Все ('+QS.length+')'],...EXAMS.map(e=>[String(e),'Экзамен '+e+(EXAM_NOTE[e]||'')]),['wrong','Мои ошибки ('+wrong+')'],['new','Ещё не решал ('+(QS.length-tried)+')']];
   const n=pool().length;
   app.innerHTML=
   '<div class="stats"><div class="stat"><b>'+done+'/'+QS.length+'</b><span class="small">решено верно</span></div><div class="stat"><b>'+tried+'</b><span class="small">пробовал</span></div><div class="stat"><b>'+wrong+'</b><span class="small">в ошибках</span></div></div>'+
