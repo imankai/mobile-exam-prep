@@ -16,6 +16,7 @@ for (const q of qs) {
   if (q.opts.length < 2 || q.opts.length > 6) fail(`${q.id}: должно быть от 2 до 6 вариантов`);
   if (!q.ans) fail(`${q.id}: нет правильных ответов`);
   if (q.type !== undefined && q.type !== "single") fail(`${q.id}: неизвестный type «${q.type}»`);
+  if (q.extra !== undefined && q.extra !== true) fail(`${q.id}: поле extra может быть только true`);
   if (q.type === "single") {
     if (q.opts.length !== 5) fail(`${q.id}: в тесте с одним ответом должно быть ровно 5 вариантов`);
     if (q.ans.length !== 1) fail(`${q.id}: в тесте с одним ответом должна быть ровно одна буква в ans`);
@@ -37,6 +38,6 @@ for (const c of chapters) {
 const loose = qs.filter((q) => !inBook.has(q.id)).map((q) => q.id);
 if (loose.length) console.warn(`Внимание: вопросы не привязаны к главам (docs/chapters.json): ${loose.join(", ")}`);
 const single = qs.filter((q) => q.type === "single").length;
-console.log(`Вопросов: ${qs.length} (MSQ: ${qs.length - single}, один ответ: ${single}), карточек: ${cards.length}, ловушек: ${traps.length}, глав учебника: ${chapters.length}`);
+console.log(`Вопросов: ${qs.length} (MSQ: ${qs.length - single}, один ответ: ${single}, вне лекций: ${qs.filter((q) => q.extra).length}), карточек: ${cards.length}, ловушек: ${traps.length}, глав учебника: ${chapters.length}`);
 if (bad) { console.error(`Найдено проблем: ${bad}`); process.exit(1); }
 console.log("Данные в порядке.");

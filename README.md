@@ -12,6 +12,7 @@ It is a static site in plain HTML, CSS and JavaScript, with no build step and no
   - *Practice mode* explains the answer after each question.
   - *Exam mode* shows the score and all explanations at the end.
 - **Single-answer tests** (Тесты A–E): five options, one correct. They have their own filter and are not mixed into the MSQ exams.
+- **Beyond the lectures** (Вне лекций): 14 of the questions cover topics that are not in the course materials. They are hidden from all other filters and quizzes and open with their own button; ones you get wrong also appear among past mistakes.
 - **Flashcards** (Карточки): flip a card, then mark it as known or repeat it later.
 - **Traps** (Ловушки): decide whether a typical exam statement is true, then reveal the answer.
 - **Textbook** (Учебник): course theory in Russian and English, 13 chapters with quizzes for each one and read marks.
@@ -62,6 +63,7 @@ Add an object to the `qs` array in `data/data.js`:
 | --- | --- |
 | `id` | Unique ID: exam number and question number |
 | `type` | Optional: `"single"` for a single-answer question; omit for MSQ |
+| `extra` | Optional: `true` if the topic is not in the course materials; omit otherwise |
 | `exam`, `n` | Exam number and question number within it |
 | `sec` | Topic |
 | `q` | Question text |

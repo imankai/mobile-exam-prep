@@ -966,7 +966,7 @@ NavHost(navController = navController, startDestination = "catalog") {
 - `navigateUp()` — навигация «вверх» по иерархии, обычно вешают на стрелку в верхней панели.
 - При переходе можно очистить часть стека: `navigate("home") { popUpTo("login") { inclusive = true } }` — после входа кнопка «Назад» не вернёт на экран логина.
 - Названия маршрутов удобно хранить в `enum class` или `object`, чтобы не опечататься в строках.
-- Экрану лучше передавать не `NavController`, а лямбды (`onMovieClick`, `onBack`): так он не зависит от навигации и легче тестируется.
+- В лекции 8 экранам передают сам `navController` (`HomeScreen(navController)`) — это работает. Передавать лямбды (`onMovieClick`, `onBack`) гибче: экран не зависит от навигации, так сделано в Watchlist.
 
 ### 8.3 Верхняя и нижняя панели
 

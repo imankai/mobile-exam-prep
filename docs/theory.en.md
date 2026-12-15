@@ -661,7 +661,7 @@ Common mistakes: changing state directly from a composable, forgetting `private`
 - `navigateUp()` navigates "up" the hierarchy and is usually attached to the arrow in the top bar.
 - When navigating you can clear part of the stack: `navigate("home") { popUpTo("login") { inclusive = true } }`; after logging in, the Back button does not return to the login screen.
 - It is convenient to keep route names in an `enum class` or `object` to avoid typos in strings.
-- It is better to pass lambdas (`onMovieClick`, `onBack`) to a screen rather than the `NavController`: then it does not depend on navigation and is easier to test.
+- In Lecture 8, screens receive the `navController` itself (`HomeScreen(navController)`), and this works. Passing lambdas (`onMovieClick`, `onBack`) is more flexible: the screen does not depend on navigation. Watchlist does it this way.
 
 ### 8.3 Top and bottom bars
 

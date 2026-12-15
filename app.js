@@ -31,13 +31,15 @@ const cfg={src:'all',topics:null,mode:'train',shuffle:true};
 let run=null; // {list,i,sel,checked,answers,marks,mode,t0}
 const SECS=[...new Set(QS.map(q=>q.sec))];
 const isSingle=q=>q.type==='single'; // один верный ответ; без type — MSQ
-const MSQ=QS.filter(q=>!isSingle(q)), SINGLES=QS.filter(isSingle);
+// extra — темы нет в лекциях: такие вопросы видны только в «Вне лекций» и, если решены неверно, в «Мои ошибки»
+const CORE=QS.filter(q=>!q.extra), EXTRA=QS.filter(q=>q.extra);
+const MSQ=CORE.filter(q=>!isSingle(q)), SINGLES=CORE.filter(isSingle);
 const EXAMS=[...new Set(MSQ.map(q=>q.exam))].sort((a,b)=>a-b);
 const EXAM_NOTE={2:' (лабы)'};
 const lastOk=q=>st.q[q.id]&&st.q[q.id].last===true;
 const qName=q=>isSingle(q)?'Тест A–E, №'+q.n:'Экзамен '+q.exam+', №'+q.n;
-// типы вопросов в источнике: single — только через свою кнопку, ошибки и нерешённые — оба типа
-const srcBase=()=>cfg.src==='single'?SINGLES:cfg.src==='wrong'||cfg.src==='new'?QS:MSQ;
+// типы вопросов в источнике: single — только через свою кнопку, ошибки, нерешённые и «Вне лекций» — оба типа
+const srcBase=()=>({single:SINGLES,extra:EXTRA,wrong:QS,new:CORE})[cfg.src]||MSQ;
 const pool=()=>srcBase().filter(q=>{
   if(EXAMS.includes(+cfg.src)&&q.exam!==+cfg.src)return false;
   if(cfg.src==='wrong'&&!(st.q[q.id]&&st.q[q.id].last===false))return false;
@@ -47,19 +49,19 @@ const pool=()=>srcBase().filter(q=>{
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 function viewSetup(){
-  const done=QS.filter(lastOk).length;
-  const tried=Object.keys(st.q).length;
+  const done=CORE.filter(lastOk).length;
+  const tried=CORE.filter(q=>st.q[q.id]).length,any=Object.keys(st.q).length;
   const wrong=QS.filter(q=>st.q[q.id]&&st.q[q.id].last===false).length;
   if(!cfg.topics)cfg.topics=new Set(SECS);
-  const srcs=[['all','Все ('+MSQ.length+')'],...EXAMS.map(e=>[String(e),'Экзамен '+e+(EXAM_NOTE[e]||'')]),['single','Тесты A–E (один ответ)'],['wrong','Мои ошибки ('+wrong+')'],['new','Ещё не решал ('+(QS.length-tried)+')']];
+  const srcs=[['all','Все ('+MSQ.length+')'],...EXAMS.map(e=>[String(e),'Экзамен '+e+(EXAM_NOTE[e]||'')]),['single','Тесты A–E (один ответ)'],['wrong','Мои ошибки ('+wrong+')'],['new','Ещё не решал ('+(CORE.length-tried)+')'],['extra','Вне лекций ('+EXTRA.length+')']];
   const n=pool().length;
   app.innerHTML=
-  '<div class="stats"><div class="stat"><b>'+done+'/'+QS.length+'</b><span class="small">решено верно</span></div><div class="stat"><b>'+tried+'</b><span class="small">пробовал</span></div><div class="stat"><b>'+wrong+'</b><span class="small">в ошибках</span></div></div>'+
+  '<div class="stats"><div class="stat"><b>'+done+'/'+CORE.length+'</b><span class="small">решено верно</span></div><div class="stat"><b>'+tried+'</b><span class="small">пробовал</span></div><div class="stat"><b>'+wrong+'</b><span class="small">в ошибках</span></div></div>'+
   '<div class="card"><p class="lbl">Какие вопросы</p><div class="chips">'+srcs.map(s=>'<button class="chip" data-src="'+s[0]+'" aria-pressed="'+(cfg.src===s[0])+'">'+s[1]+'</button>').join('')+'</div></div>'+
   '<div class="card"><p class="lbl">Темы</p>'+SECS.map(s=>{const all=srcBase().filter(q=>q.sec===s),ok=all.filter(lastOk).length;return !all.length?'':'<label class="topic"><input type="checkbox" data-sec="'+esc(s)+'"'+(cfg.topics.has(s)?' checked':'')+'><span class="nm">'+esc(s)+' <span class="small">('+all.length+')</span></span><span class="bar" title="верно: '+ok+' из '+all.length+'"><i style="width:'+(ok/all.length*100)+'%"></i></span></label>'}).join('')+'</div>'+
   '<div class="card"><p class="lbl">Режим</p><div class="chips"><button class="chip" data-mode="train" aria-pressed="'+(cfg.mode==='train')+'">Тренировка: разбор после каждого вопроса</button><button class="chip" data-mode="exam" aria-pressed="'+(cfg.mode==='exam')+'">Экзамен: разбор в конце</button></div>'+
   '<p class="lbl" style="margin-top:14px">Порядок</p><div class="chips"><button class="chip" data-shuf="1" aria-pressed="'+cfg.shuffle+'">Перемешать вопросы</button></div></div>'+
-  '<div class="row" style="margin-top:16px"><button class="btn" id="go"'+(n?'':' disabled')+'>Начать · '+n+' '+plural(n)+'</button>'+(tried?'<button class="btn ghost" id="reset">Сбросить прогресс</button>':'')+'</div>'+
+  '<div class="row" style="margin-top:16px"><button class="btn" id="go"'+(n?'':' disabled')+'>Начать · '+n+' '+plural(n)+'</button>'+(any?'<button class="btn ghost" id="reset">Сбросить прогресс</button>':'')+'</div>'+
   (n?'':'<p class="small">С такими настройками вопросов нет. Выберите другие темы или источник.</p>');
   app.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{cfg.src=b.dataset.src;viewSetup()});
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.mode;viewSetup()});
