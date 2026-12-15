@@ -79,3 +79,4 @@ details.rv .st{font-weight:800}
 .trap .v.t{background:var(--oksoft);color:var(--ok);border:0}
 .trap .v.f{background:var(--badsoft);color:var(--bad);border:0}
 .trap>span:last-child{flex:1;min-width:0}.trap .why{display:block;font-weight:400;color:var(--mute);margin-top:4px}.trap .why[hidden]{display:none}.trap .st{display:block}
+.qbtns{display:flex;gap:8px;align-items:center;flex-shrink:0}

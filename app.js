@@ -27,7 +27,7 @@ document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('clic
 
 // ---- trainer state
 const cfg={src:'all',topics:null,mode:'train',shuffle:true};
-let run=null; // {list,i,sel,checked,answers,mode,t0}
+let run=null; // {list,i,sel,checked,answers,marks,mode,t0}
 const SECS=[...new Set(QS.map(q=>q.sec))];
 const EXAMS=[...new Set(QS.map(q=>q.exam))].sort((a,b)=>a-b);
 const EXAM_NOTE={2:' (лабы)'};
@@ -67,7 +67,7 @@ function plural(n){const m=n%10,h=n%100;return h>10&&h<15?'вопросов':m==
 function start(list){
   let l=Array.isArray(list)?list:pool();
   if(cfg.shuffle&&!Array.isArray(list))l=shuf(l);
-  run={list:l,i:0,sel:new Set(),checked:false,answers:[],mode:cfg.mode,t0:Date.now()};
+  run={list:l,i:0,sel:new Set(),checked:false,answers:[],marks:new Set(),mode:cfg.mode,t0:Date.now()};
   tab='train';render();
 }
 const isOk=(q,sel)=>{const a=new Set(q.ans.split(''));return a.size===sel.size&&[...a].every(x=>sel.has(x))};
@@ -84,15 +84,16 @@ function qBody(q){return '<p class="qtext">'+md(q.q)+'</p>'+(q.code?'<pre class=
 
 function viewQ(){
   const q=run.list[run.i],n=run.list.length;
-  const ok=run.checked&&isOk(q,run.sel);
+  const ok=run.checked&&isOk(q,run.sel),marked=run.marks.has(q.id);
   const a=new Set(q.ans.split(''));
   const miss=[...a].filter(x=>!run.sel.has(x)).length,extra=[...run.sel].filter(x=>!a.has(x)).length;
-  app.innerHTML='<div class="qhead"><span>Вопрос '+(run.i+1)+' из '+n+' · '+esc(q.sec)+' · '+'Экзамен '+q.exam+', №'+q.n+'</span><button class="btn ghost" id="quit" style="padding:6px 12px">Выйти</button></div>'+
+  app.innerHTML='<div class="qhead"><span>Вопрос '+(run.i+1)+' из '+n+' · '+esc(q.sec)+' · '+'Экзамен '+q.exam+', №'+q.n+'</span><span class="qbtns"><button class="chip" id="mark" aria-pressed="'+marked+'">'+(marked?'★ Отмечено':'☆ Отметить')+'</button><button class="btn ghost" id="quit" style="padding:6px 12px">Выйти</button></span></div>'+
   '<div class="prog"><i style="width:'+(run.i/n*100)+'%"></i></div><div class="card">'+qBody(q)+'<p class="hint">Отметьте все верные варианты. Клавиши A–'+LET[q.opts.length-1]+' отмечают, Enter — дальше.</p><div role="group" aria-label="Варианты ответа">'+optsHtml(q,run.sel,run.checked)+'</div>'+
   (run.checked?'<div class="verdict '+(ok?'good':'fail')+'">'+(ok?'Верно.':'Неверно. Правильный ответ: '+q.ans.split('').join(', ')+(miss?' · пропущено: '+miss:'')+(extra?' · лишних: '+extra:''))+'<div class="why">'+md(q.why)+'</div></div>':'')+
   '<div class="row" style="margin-top:12px"><button class="btn" id="next"'+(run.checked||run.sel.size?'':' disabled')+'>'+(run.checked?(run.i+1<n?'Дальше':'Результат'):(run.mode==='exam'?(run.i+1<n?'Ответить и дальше':'Завершить'):'Проверить'))+'</button></div></div>';
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>toggle(b.dataset.l));
   $('#next').onclick=advance;
+  $('#mark').onclick=()=>{marked?run.marks.delete(q.id):run.marks.add(q.id);viewQ()};
   $('#quit').onclick=()=>{if(confirm0())run=null,render()};
 }
 const confirm0=()=>true;
@@ -113,11 +114,14 @@ function topicsHtml(){
 function viewResult(){
   const n=run.list.length,good=run.answers.filter(a=>a&&a.ok).length,p=Math.round(good/n*100);
   const mins=Math.max(1,Math.round((Date.now()-run.t0)/60000));
+  const markedQs=run.list.filter(q=>run.marks.has(q.id));
   const wrongQs=run.list.filter((q,i)=>!(run.answers[i]&&run.answers[i].ok));
-  app.innerHTML='<div class="card" style="text-align:center"><div class="ring" style="--p:'+p+'"><span>'+p+'%</span></div><h2>'+good+' из '+n+' верно</h2><p class="small">Засчитывается только ответ, где отмечены все верные варианты и ни одного лишнего. Время: ~'+mins+' мин.</p><div class="row" style="justify-content:center;margin-top:12px">'+(wrongQs.length?'<button class="btn" id="redo">Повторить ошибки ('+wrongQs.length+')</button>':'')+'<button class="btn ghost" id="home">В начало</button></div></div>'+
+  app.innerHTML='<div class="card" style="text-align:center"><div class="ring" style="--p:'+p+'"><span>'+p+'%</span></div><h2>'+good+' из '+n+' верно</h2><p class="small">Засчитывается только ответ, где отмечены все верные варианты и ни одного лишнего. Время: ~'+mins+' мин.</p><div class="row" style="justify-content:center;margin-top:12px">'+(wrongQs.length?'<button class="btn" id="redo">Повторить ошибки ('+wrongQs.length+')</button>':'')+(markedQs.length?'<button class="btn" id="redomark">Пройти отмеченные ('+markedQs.length+')</button>':'')+'<button class="btn ghost" id="home">В начало</button></div></div>'+
   '<div class="card"><h2>По темам</h2>'+topicsHtml()+'</div>'+
-  '<div class="card"><h2>Разбор</h2>'+run.list.map((q,i)=>{const a=run.answers[i]||{sel:[],ok:false};const sel=new Set(a.sel);return '<details class="rv"'+(a.ok?'':' open')+'><summary><span class="st '+(a.ok?'good-t':'bad-t')+'">'+(a.ok?'✓':'✗')+'</span><span>'+esc(q.sec)+' · '+'Э'+q.exam+' №'+q.n+' — '+md(q.q)+'</span></summary><div style="margin-top:10px">'+(q.code?'<pre class="code"><code>'+hl(q.code)+'</code></pre>':'')+optsHtml(q,sel,true)+'<p class="small" style="margin:4px 0 0"><b>Ответ: '+q.ans.split('').join(', ')+'.</b> '+md(q.why)+'</p></div></details>'}).join('')+'</div>';
-  const r=$('#redo');if(r)r.onclick=()=>{const l=shuf(wrongQs);cfg.mode='train';start(l)};
+  '<div class="card"><h2>Разбор</h2>'+run.list.map((q,i)=>{const a=run.answers[i]||{sel:[],ok:false};const sel=new Set(a.sel);return '<details class="rv"'+(a.ok?'':' open')+'><summary><span class="st '+(a.ok?'good-t':'bad-t')+'">'+(a.ok?'✓':'✗')+'</span><span>'+(run.marks.has(q.id)?'<span title="Отмечено">★</span> ':'')+esc(q.sec)+' · '+'Э'+q.exam+' №'+q.n+' — '+md(q.q)+'</span></summary><div style="margin-top:10px">'+(q.code?'<pre class="code"><code>'+hl(q.code)+'</code></pre>':'')+optsHtml(q,sel,true)+'<p class="small" style="margin:4px 0 0"><b>Ответ: '+q.ans.split('').join(', ')+'.</b> '+md(q.why)+'</p></div></details>'}).join('')+'</div>';
+  const redo=l=>{cfg.mode='train';start(shuf(l))};
+  const r=$('#redo');if(r)r.onclick=()=>redo(wrongQs);
+  const rm=$('#redomark');if(rm)rm.onclick=()=>redo(markedQs);
   $('#home').onclick=()=>{run=null;render()};
   run.done=true;window.scrollTo(0,0);
 }
