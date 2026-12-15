@@ -1548,8 +1548,6 @@ Watchlist — командное приложение для учёта филь
 | Week 14, Requirement 10 | продвинутая функция: файлы | Storage Access Framework, JSON-экспорт и импорт, `Dispatchers.IO` |
 | Week 14, Requirement 11 | финал | интеграция, README, GitHub, защита |
 
-Распределение работы: Imangali — Room, DataStore, все ViewModel и состояния экранов; Ulas — экраны Compose, компоненты, Coil, Settings; Yertay — навигация, Retrofit и API, экспорт и импорт.
-
 ### 12.2 Архитектура и путь данных
 
 **Retrofit (TMDB) или Room → Repository → ViewModel (StateFlow) → Compose-экран.** Нажатие кнопки идёт вверх (экран → ViewModel → Repository → база), а новые данные возвращаются вниз через `Flow`.

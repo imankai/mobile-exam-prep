@@ -1026,8 +1026,6 @@ Watchlist is a team app for keeping track of movies. It has a catalog of popular
 | Week 14, Requirement 10 | an advanced feature: files | Storage Access Framework, JSON export and import, `Dispatchers.IO` |
 | Week 14, Requirement 11 | the final stage | integration, README, GitHub, project defense |
 
-Division of work: Imangali did Room, DataStore, all ViewModels and screen states; Ulas did the Compose screens, components, Coil, Settings; Yertay did navigation, Retrofit and the API, export and import.
-
 ### 12.2 Architecture and the data path
 
 **Retrofit (TMDB) or Room → Repository → ViewModel (StateFlow) → Compose screen.** A button tap goes up (screen → ViewModel → Repository → database), and new data comes back down through `Flow`.
