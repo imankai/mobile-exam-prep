@@ -1,5 +1,5 @@
-// Логика тренажёра: вкладки, проверка MSQ, карточки, ловушки.
-// Данные берутся из data/data.js (window.DATA).
+// Логика тренажёра: вкладки, проверка MSQ, карточки, ловушки, учебник.
+// Данные берутся из data/data.js (window.DATA) и data/textbook.js (window.TEXTBOOK).
 (function(){
 
 "use strict";
@@ -15,14 +15,15 @@ const hl=c=>esc(c).replace(HL,(m,cm,st,an,nu,kw)=>cm?'<span class="c">'+cm+'</sp
 
 // ---- storage (per viewer only; the page works without it)
 const KEY='androidprep.v1';
-let st={q:{},cards:{}};
-try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&typeof o==='object')st={q:o.q||{},cards:o.cards||{}}}}catch(e){}
+let st={q:{},cards:{},book:{lang:'ru',read:{}}};
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&typeof o==='object')st={q:o.q||{},cards:o.cards||{},book:{lang:o.book&&o.book.lang==='en'?'en':'ru',read:o.book&&o.book.read||{}}}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const rec=(id,ok)=>{const o=st.q[id]||{c:0,w:0};ok?o.c++:o.w++;o.last=ok;st.q[id]=o;save()};
 
 // ---- tabs
 let tab='train';
-function setTab(t){tab=t;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));try{history.replaceState(null,'','#'+t)}catch(e){};render()}
+function setTab(t){if(t==='book'&&tab==='book')bk.ch=null;tab=t;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));setHash(t==='book'&&bk.ch?'book/'+bk.ch:t);render()}
+function setHash(x){try{history.replaceState(null,'','#'+x)}catch(e){}}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 
 // ---- trainer state
@@ -157,10 +158,64 @@ function viewTraps(){
   app.querySelectorAll('.trap').forEach(b=>b.onclick=()=>{const t=TRAPS[b.dataset.i],v=b.querySelector('.v'),w=b.querySelector('.why'),open=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!open);w.hidden=open;v.className='v'+(open?'':(t[1]?' t':' f'));v.textContent=open?'?':(t[1]?'Верно':'Неверно')});
 }
 
+// ---- textbook
+const BOOK=(window.TEXTBOOK||{chapters:[]}).chapters;
+const bk={ch:null}; // id открытой главы или null — оглавление
+const BT={
+  ru:{read:'Прочитано',of:'из',mark:'Отметить как прочитанное',marked:'✓ Прочитано',all:'← Оглавление',inside:'В этой главе',quiz:'Проверить себя',next:'Следующая глава →',sure:'Текущая тренировка прервётся. Нажмите ещё раз',lang:'Язык учебника',n:n=>n+' '+plural(n)},
+  en:{read:'Read',of:'of',mark:'Mark as read',marked:'✓ Read',all:'← Contents',inside:'In this chapter',quiz:'Test yourself',next:'Next chapter →',sure:'This will end your current session. Press again',lang:'Textbook language',n:n=>n+(n===1?' question':' questions')}
+};
+// `код`, **жирный** и *курсив*; внутри кода разметка не действует
+const rich=s=>{const c=[];return esc(s).replace(/`([^`]+)`/g,(m,x)=>'\u0001'+(c.push(x)-1)+'\u0001').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>').replace(/\u0001(\d+)\u0001/g,(m,i)=>'<code>'+c[i]+'</code>')};
+const SQL=/(--[^\n]*)|('[^'\n]*')|\b(\d+(?:\.\d+)?)\b|\b(SELECT|FROM|WHERE|ORDER|BY|ASC|DESC|COUNT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|LIMIT|AND|OR)\b/g;
+const hlSql=c=>esc(c).replace(SQL,(m,cm,s,nu)=>'<span class="'+(cm?'c':s?'s':nu?'n':'k')+'">'+m+'</span>');
+function blockHtml(b,i){
+  const x=b[st.book.lang],at=' data-b="'+i+'"';
+  if(b.t==='h')return '<h3'+at+' tabindex="-1">'+rich(x)+'</h3>';
+  if(b.t==='code')return '<pre class="code"'+at+'><code>'+(b.lang==='sql'?hlSql:hl)(b.x)+'</code></pre>';
+  if(b.t==='table')return '<div class="tbl"'+at+'><table><thead><tr>'+x[0].map(c=>'<th scope="col">'+rich(c)+'</th>').join('')+'</tr></thead><tbody>'+x.slice(1).map(r=>'<tr>'+r.map(c=>'<td>'+rich(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  if(b.t==='p')return '<p'+at+'>'+rich(x)+'</p>';
+  return '<'+b.t+at+'>'+x.map(li=>'<li>'+rich(li)+'</li>').join('')+'</'+b.t+'>';
+}
+function openChapter(id){bk.ch=id;setHash(id?'book/'+id:'book');viewBook();window.scrollTo(0,0)}
+function setLang(l){
+  // после смены языка остаёмся на том же блоке
+  const top=[...app.querySelectorAll('[data-b]')].find(e=>e.getBoundingClientRect().bottom>0),y=top&&top.getBoundingClientRect().top;
+  st.book.lang=l;save();viewBook();
+  if(top&&window.scrollY>0)window.scrollBy(0,app.querySelector('[data-b="'+top.dataset.b+'"]').getBoundingClientRect().top-y);
+  app.querySelector('[data-lang="'+l+'"]').focus({preventScroll:true});
+}
+function viewBook(){
+  const L=st.book.lang,t=BT[L],c=BOOK.find(c=>c.id===bk.ch),isRead=c=>!!st.book.read[c.id],done=BOOK.filter(isRead).length;
+  const lang='<div class="chips" role="group" aria-label="'+t.lang+'">'+['ru','en'].map(l=>'<button class="chip" data-lang="'+l+'" aria-pressed="'+(l===L)+'">'+l.toUpperCase()+'</button>').join('')+'</div>';
+  if(!c){
+    app.innerHTML='<div lang="'+L+'"><div class="qhead"><span>'+t.read+' '+done+' '+t.of+' '+BOOK.length+'</span>'+lang+'</div><div class="prog"><i style="width:'+(BOOK.length?done/BOOK.length*100:0)+'%"></i></div>'+
+    BOOK.map(c=>'<button class="chap" data-ch="'+c.id+'"><span>'+esc(c[L])+'</span>'+(isRead(c)?'<span class="good-t">'+t.marked+'</span>':'')+'</button>').join('')+'</div>';
+  }else{
+    const qs=MSQ.filter(q=>c.secs.includes(q.sec)),next=BOOK[BOOK.indexOf(c)+1],read=isRead(c);
+    app.innerHTML='<div lang="'+L+'"><div class="qhead"><button class="btn ghost" id="toc" style="padding:6px 12px">'+t.all+'</button>'+lang+'</div>'+
+    '<article class="card book"><h2>'+esc(c[L])+'</h2><details class="inside"><summary>'+t.inside+'</summary>'+c.blocks.map((b,i)=>b.t==='h'?'<button data-go="'+i+'">'+rich(b[L])+'</button>':'').join('')+'</details>'+c.blocks.map(blockHtml).join('')+'</article>'+
+    '<div class="row" style="margin-top:14px">'+(qs.length?'<button class="btn" id="quiz">'+t.quiz+' · '+t.n(qs.length)+'</button>':'')+'<button class="chip" id="read" aria-pressed="'+read+'">'+(read?t.marked:t.mark)+'</button>'+(next?'<button class="btn ghost" id="nextch">'+t.next+'</button>':'')+'</div>'+
+    '<p class="small">'+t.read+' '+done+' '+t.of+' '+BOOK.length+'</p></div>';
+    $('#toc').onclick=()=>openChapter(null);
+    $('#read').onclick=()=>{read?delete st.book.read[c.id]:st.book.read[c.id]=true;save();viewBook();$('#read').focus({preventScroll:true})};
+    if(next)$('#nextch').onclick=()=>openChapter(next.id);
+    app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const e=app.querySelector('[data-b="'+b.dataset.go+'"]');e.scrollIntoView();e.focus({preventScroll:true})});
+    const z=$('#quiz');if(z)z.onclick=()=>{
+      if(run&&!run.done&&!z.dataset.sure){z.dataset.sure=1;z.textContent=t.sure;return}
+      cfg.mode='train';setHash('train');start(shuf(qs));window.scrollTo(0,0);
+    };
+  }
+  app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+  app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>openChapter(b.dataset.ch));
+}
+
 function render(){
+  app.setAttribute('aria-live',tab==='book'?'off':'polite');
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
   if(tab==='cards')return viewCards();
   if(tab==='traps')return viewTraps();
+  if(tab==='book')return viewBook();
   if(run&&!run.done)return viewQ();
   if(run&&run.done)return viewResult();
   viewSetup();
@@ -173,5 +228,6 @@ document.addEventListener('keydown',e=>{
 });
 const h=(location.hash||'').slice(1);
 if(h==='cards'||h==='traps')tab=h;
+else if(h.split('/')[0]==='book'){tab='book';const c=BOOK.find(c=>c.id===h.split('/')[1]);bk.ch=c?c.id:null}
 render();
 })();

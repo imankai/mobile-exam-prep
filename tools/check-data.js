@@ -1,9 +1,11 @@
-// Проверка data/data.js перед коммитом: node tools/check-data.js
+// Проверка data/data.js и data/textbook.js перед коммитом: node tools/check-data.js
 const fs = require("fs");
 const vm = require("vm");
 const ctx = { window: {} };
 vm.runInNewContext(fs.readFileSync(__dirname + "/../data/data.js", "utf8"), ctx);
+vm.runInNewContext(fs.readFileSync(__dirname + "/../data/textbook.js", "utf8"), ctx);
 const { qs, cards, traps } = ctx.window.DATA;
+const { chapters } = ctx.window.TEXTBOOK;
 let bad = 0;
 const fail = (m) => { console.error("Ошибка:", m); bad++; };
 const ids = new Set();
@@ -22,7 +24,16 @@ for (const q of qs) {
 }
 for (const t of traps) if (t.length !== 3 || (t[1] !== 0 && t[1] !== 1)) fail(`ловушка «${t[0]}»: нужен формат [текст, 0 или 1, пояснение]`);
 for (const c of cards) if (!c.q || !c.a) fail(`карточка ${c.n}: пустой вопрос или ответ`);
+const secs = new Set(qs.map((q) => q.sec));
+const chIds = new Set();
+for (const c of chapters) {
+  if (chIds.has(c.id)) fail(`учебник: повторяется id главы ${c.id}`);
+  chIds.add(c.id);
+  if (!c.ru || !c.en || !c.blocks.length) fail(`учебник, глава ${c.id}: нет названия или текста`);
+  for (const s of c.secs) if (!secs.has(s)) fail(`учебник, глава ${c.id}: нет вопросов с темой «${s}»`);
+  for (const b of c.blocks) if (b.t === "code" ? !b.x : !b.ru || !b.en) fail(`учебник, глава ${c.id}: пустой блок или нет перевода`);
+}
 const single = qs.filter((q) => q.type === "single").length;
-console.log(`Вопросов: ${qs.length} (MSQ: ${qs.length - single}, один ответ: ${single}), карточек: ${cards.length}, ловушек: ${traps.length}`);
+console.log(`Вопросов: ${qs.length} (MSQ: ${qs.length - single}, один ответ: ${single}), карточек: ${cards.length}, ловушек: ${traps.length}, глав учебника: ${chapters.length}`);
 if (bad) { console.error(`Найдено проблем: ${bad}`); process.exit(1); }
 console.log("Данные в порядке.");

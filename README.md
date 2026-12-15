@@ -14,6 +14,7 @@ It is a static site in plain HTML, CSS and JavaScript, with no build step and no
 - **Single-answer tests** (Тесты A–E): five options, one correct. They have their own filter and are not mixed into the MSQ exams.
 - **Flashcards** (Карточки): flip a card, then mark it as known or repeat it later.
 - **Traps** (Ловушки): decide whether a typical exam statement is true, then reveal the answer.
+- **Textbook** (Учебник): course theory in Russian and English, with a quiz for each chapter and read marks.
 - **Keyboard shortcuts**: `A`–`F` select options, `Enter` submits and moves on.
 - **Saved progress** and automatic light and dark themes.
 
@@ -42,6 +43,9 @@ To use a local server instead, run `npx serve .` (requires Node.js) or the Live 
 | `style.css` | Styles, light and dark themes |
 | `app.js` | Application logic |
 | `data/data.js` | Questions, flashcards and traps |
+| `data/textbook.js` | Generated textbook data, do not edit by hand |
+| `docs/theory.md`, `docs/theory.en.md` | Textbook source in Russian and its English translation |
+| `tools/build-textbook.js` | Builds `data/textbook.js` from `docs/` |
 | `tools/check-data.js` | Data validation script |
 
 ## Adding a question

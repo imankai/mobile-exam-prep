@@ -81,3 +81,22 @@ details.rv .st{font-weight:800}
 .trap .v.f{background:var(--badsoft);color:var(--bad);border:0}
 .trap>span:last-child{flex:1;min-width:0}.trap .why{display:block;font-weight:400;color:var(--mute);margin-top:4px}.trap .why[hidden]{display:none}.trap .st{display:block}
 .qbtns{display:flex;gap:8px;align-items:center;flex-shrink:0}
+
+.chap{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:8px;font-weight:600}
+.chap:hover{border-color:var(--acc)}
+.chap .good-t{flex:none;font-size:.85rem}
+.book{line-height:1.6}
+.book h2{font-size:1.35rem;line-height:1.3}
+.book h3{font-size:1.1rem;margin:30px 0 8px;scroll-margin-top:12px}
+.book h3:focus{outline:0}
+.book p,.book ul,.book ol{margin:0 0 14px}
+.book ul,.book ol{padding-left:22px}
+.book li{margin-bottom:6px;overflow-wrap:anywhere}
+.book p{overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:0 0 14px}
+.tbl table{border-collapse:collapse;width:100%;font-size:.92rem}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--bg)}
+.inside{margin:0 0 16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.inside summary{cursor:pointer;font-weight:600}
+.inside button{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0;color:var(--acc)}
