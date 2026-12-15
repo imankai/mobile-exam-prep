@@ -13,10 +13,16 @@ for (const q of qs) {
   if (!q.q || !q.sec || !q.why) fail(`${q.id}: нет текста, темы или пояснения`);
   if (q.opts.length < 2 || q.opts.length > 6) fail(`${q.id}: должно быть от 2 до 6 вариантов`);
   if (!q.ans) fail(`${q.id}: нет правильных ответов`);
+  if (q.type !== undefined && q.type !== "single") fail(`${q.id}: неизвестный type «${q.type}»`);
+  if (q.type === "single") {
+    if (q.opts.length !== 5) fail(`${q.id}: в тесте с одним ответом должно быть ровно 5 вариантов`);
+    if (q.ans.length !== 1) fail(`${q.id}: в тесте с одним ответом должна быть ровно одна буква в ans`);
+  }
   for (const c of q.ans) if ("ABCDEF".indexOf(c) < 0 || "ABCDEF".indexOf(c) >= q.opts.length) fail(`${q.id}: буква ${c} вне вариантов`);
 }
 for (const t of traps) if (t.length !== 3 || (t[1] !== 0 && t[1] !== 1)) fail(`ловушка «${t[0]}»: нужен формат [текст, 0 или 1, пояснение]`);
 for (const c of cards) if (!c.q || !c.a) fail(`карточка ${c.n}: пустой вопрос или ответ`);
-console.log(`Вопросов: ${qs.length}, карточек: ${cards.length}, ловушек: ${traps.length}`);
+const single = qs.filter((q) => q.type === "single").length;
+console.log(`Вопросов: ${qs.length} (MSQ: ${qs.length - single}, один ответ: ${single}), карточек: ${cards.length}, ловушек: ${traps.length}`);
 if (bad) { console.error(`Найдено проблем: ${bad}`); process.exit(1); }
 console.log("Данные в порядке.");

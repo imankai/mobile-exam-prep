@@ -1,6 +1,6 @@
 # Android Exam Prep
 
-A browser-based trainer for an Android exam (Kotlin and Jetpack Compose) with multiple-select questions (MSQ). It includes 82 questions, 24 flashcards and 31 true/false "trap" statements.
+A browser-based trainer for an Android exam (Kotlin and Jetpack Compose) with two kinds of questions: multiple-select (MSQ) and single-answer tests. It includes 82 MSQ, 30 single-answer questions, 24 flashcards and 31 true/false "trap" statements.
 
 **[Open the live site](https://imankai.github.io/mobile-exam-prep/)**
 
@@ -11,12 +11,13 @@ It is a static site in plain HTML, CSS and JavaScript, with no build step and no
 - **Trainer** (Тренажёр): filter questions by exam, topic, past mistakes or questions you haven't tried yet.
   - *Practice mode* explains the answer after each question.
   - *Exam mode* shows the score and all explanations at the end.
+- **Single-answer tests** (Тесты A–E): five options, one correct. They have their own filter and are not mixed into the MSQ exams.
 - **Flashcards** (Карточки): flip a card, then mark it as known or repeat it later.
 - **Traps** (Ловушки): decide whether a typical exam statement is true, then reveal the answer.
 - **Keyboard shortcuts**: `A`–`F` select options, `Enter` submits and moves on.
 - **Saved progress** and automatic light and dark themes.
 
-An answer counts as correct only if every correct option is selected and no incorrect one is.
+An MSQ answer counts as correct only if every correct option is selected and no incorrect one is.
 
 ## Topics
 
@@ -54,6 +55,7 @@ Add an object to the `qs` array in `data/data.js`:
 | Field | Meaning |
 | --- | --- |
 | `id` | Unique ID: exam number and question number |
+| `type` | Optional: `"single"` for a single-answer question; omit for MSQ |
 | `exam`, `n` | Exam number and question number within it |
 | `sec` | Topic |
 | `q` | Question text |
@@ -61,6 +63,8 @@ Add an object to the `qs` array in `data/data.js`:
 | `opts` | 2 to 6 answer options |
 | `ans` | Letters of all correct options |
 | `why` | Explanation shown after answering |
+
+A single-answer question uses an `id` like `s1-31`, `"exam": 0`, exactly 5 options and one letter in `ans`.
 
 Wrap inline code in backticks in `q`, `opts` and `why`. New exam numbers and topics appear in the filters automatically.
 
