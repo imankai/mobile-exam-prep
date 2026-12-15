@@ -1,58 +1,79 @@
-# Android: тренажёр к экзамену
+# Android Exam Prep
 
-Тренажёр для подготовки к экзамену по Android (Kotlin и Jetpack Compose) с вопросами MSQ: 82 вопроса, 24 карточки, 31 «ловушка». Работает без сервера и без установки зависимостей.
+A browser-based trainer for an Android exam (Kotlin and Jetpack Compose) with multiple-select questions (MSQ). It includes 82 questions, 24 flashcards and 31 true/false "trap" statements.
 
-## Как открыть
+It is a static site in plain HTML, CSS and JavaScript, with no build step and no dependencies. The interface and explanations are in Russian; the questions are in English, like the exam itself.
 
-**Самый простой способ.** Дважды щёлкните по `index.html`, он откроется в браузере.
+## Features
 
-**Через VS Code.**
-1. Откройте папку: File → Open Folder → `android-exam-prep`.
-2. Поставьте расширение **Live Server** (Ritwick Dey), нажмите Go Live справа внизу. Страница будет обновляться при каждом сохранении файла.
+- **Trainer** (Тренажёр): filter questions by exam, topic, past mistakes or questions you haven't tried yet.
+  - *Practice mode* explains the answer after each question.
+  - *Exam mode* shows the score and all explanations at the end.
+- **Flashcards** (Карточки): flip a card, then mark it as known or repeat it later.
+- **Traps** (Ловушки): decide whether a typical exam statement is true, then reveal the answer.
+- **Keyboard shortcuts**: `A`–`F` select options, `Enter` submits and moves on.
+- **Saved progress** and automatic light and dark themes.
 
-**Через терминал** (нужен Node.js): `npx serve .`
+An answer counts as correct only if every correct option is selected and no incorrect one is.
 
-## Как работать с Claude Code
+## Topics
 
-1. Установите Claude Code (нужен Node.js): `npm install -g @anthropic-ai/claude-code`. Если ставили иначе, пропустите. Либо поставьте расширение Claude Code для VS Code.
-2. Откройте терминал в папке проекта (в VS Code: Terminal → New Terminal) и запустите `claude`.
-3. Он прочитает `CLAUDE.md` и поймёт устройство проекта. Примеры просьб:
-   - «Добавь в `data/data.js` 10 вопросов по Room и DataStore в том же формате, id начинай с `e3-`, потом запусти `node tools/check-data.js`».
-   - «Добавь режим таймера на 60 минут для режима Экзамен».
-   - «Добавь на вкладку Тренажёр статистику по темам: сколько раз ошибался».
-   - «Сделай кнопку, которая показывает только вопросы с кодом».
-   - «Переведи пояснения к вопросам на английский».
+Kotlin, Compose, state, lists, Material 3, architecture, navigation, coroutines, Retrofit, Room, DataStore, WorkManager and testing.
 
-## Как выложить в интернет (бесплатно)
+## Getting started
 
-**GitHub Pages.**
-1. Создайте репозиторий на GitHub и загрузите папку: `git init`, `git add .`, `git commit -m "init"`, `git remote add origin <адрес>`, `git push -u origin main`.
-2. На GitHub: Settings → Pages → Source: **Deploy from a branch**, ветка `main`, папка `/ (root)`.
-3. Через минуту сайт будет по адресу `https://<ваш-логин>.github.io/<имя-репозитория>/`.
-
-**Netlify Drop.** Откройте app.netlify.com/drop и перетащите папку в окно.
-
-## Где что лежит
-
-| Файл | Что внутри |
-| --- | --- |
-| `index.html` | разметка |
-| `style.css` | оформление, тёмная тема |
-| `app.js` | логика |
-| `data/data.js` | вопросы, карточки, ловушки |
-| `tools/check-data.js` | проверка данных |
-| `CLAUDE.md` | описание проекта для Claude Code |
-
-## Как добавить свой вопрос
-
-В `data/data.js` в массив `qs` добавьте строку:
-
-```js
-{"id":"e3-1","exam":3,"n":1,"sec":"Kotlin","q":"Which statements are true?","code":null,"opts":["First","Second","Third"],"ans":"AC","why":"Объяснение по-русски."}
+```bash
+git clone https://github.com/imankai/mobile-exam-prep.git
+cd mobile-exam-prep
 ```
 
-`ans` — буквы всех верных вариантов. Затем запустите `node tools/check-data.js`.
+Open `index.html` in a browser. No server is needed.
 
-## Прогресс
+To use a local server instead, run `npx serve .` (requires Node.js) or the Live Server extension for VS Code.
 
-Прогресс хранится в `localStorage` браузера: на другом устройстве или в другом браузере он начнётся заново. Кнопка «Сбросить прогресс» есть на экране выбора вопросов.
+## Project structure
+
+| File | Contents |
+| --- | --- |
+| `index.html` | Page markup |
+| `style.css` | Styles, light and dark themes |
+| `app.js` | Application logic |
+| `data/data.js` | Questions, flashcards and traps |
+| `tools/check-data.js` | Data validation script |
+
+## Adding a question
+
+Add an object to the `qs` array in `data/data.js`:
+
+```js
+{"id": "e3-16", "exam": 3, "n": 16, "sec": "Room", "q": "Which statements are true?", "code": null, "opts": ["First", "Second", "Third", "Fourth"], "ans": "AC", "why": "Explanation in Russian."}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Unique ID: exam number and question number |
+| `exam`, `n` | Exam number and question number within it |
+| `sec` | Topic |
+| `q` | Question text |
+| `code` | Code snippet, or `null` |
+| `opts` | 2 to 6 answer options |
+| `ans` | Letters of all correct options |
+| `why` | Explanation shown after answering |
+
+Wrap inline code in backticks in `q`, `opts` and `why`. New exam numbers and topics appear in the filters automatically.
+
+Do not change existing IDs, because saved progress depends on them.
+
+Then validate the data (requires Node.js):
+
+```bash
+node tools/check-data.js
+```
+
+## Deployment
+
+To publish with GitHub Pages, open **Settings → Pages**, choose **Deploy from a branch**, and select `main` and `/ (root)`. Any other static hosting also works.
+
+## Progress storage
+
+Progress is kept in the browser's `localStorage`, so it does not sync between browsers or devices. To clear question progress, use the "Сбросить прогресс" button on the trainer's start screen.
