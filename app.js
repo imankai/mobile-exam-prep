@@ -105,11 +105,17 @@ function advance(){
   if(run.i+1<run.list.length){run.i++;run.sel=new Set();run.checked=false;viewQ();window.scrollTo(0,0)}
   else{viewResult()}
 }
+function topicsHtml(){
+  const by=new Map();
+  run.list.forEach((q,i)=>{const t=by.get(q.sec)||{ok:0,all:0};t.all++;if(run.answers[i]&&run.answers[i].ok)t.ok++;by.set(q.sec,t)});
+  return SECS.filter(s=>by.has(s)).map(s=>{const t=by.get(s);return '<div class="topic res"><span class="nm">'+esc(s)+'</span><span class="small">'+t.ok+' из '+t.all+'</span><span class="bar" aria-hidden="true"><i style="width:'+(t.ok/t.all*100)+'%"></i></span></div>'}).join('');
+}
 function viewResult(){
   const n=run.list.length,good=run.answers.filter(a=>a&&a.ok).length,p=Math.round(good/n*100);
   const mins=Math.max(1,Math.round((Date.now()-run.t0)/60000));
   const wrongQs=run.list.filter((q,i)=>!(run.answers[i]&&run.answers[i].ok));
   app.innerHTML='<div class="card" style="text-align:center"><div class="ring" style="--p:'+p+'"><span>'+p+'%</span></div><h2>'+good+' из '+n+' верно</h2><p class="small">Засчитывается только ответ, где отмечены все верные варианты и ни одного лишнего. Время: ~'+mins+' мин.</p><div class="row" style="justify-content:center;margin-top:12px">'+(wrongQs.length?'<button class="btn" id="redo">Повторить ошибки ('+wrongQs.length+')</button>':'')+'<button class="btn ghost" id="home">В начало</button></div></div>'+
+  '<div class="card"><h2>По темам</h2>'+topicsHtml()+'</div>'+
   '<div class="card"><h2>Разбор</h2>'+run.list.map((q,i)=>{const a=run.answers[i]||{sel:[],ok:false};const sel=new Set(a.sel);return '<details class="rv"'+(a.ok?'':' open')+'><summary><span class="st '+(a.ok?'good-t':'bad-t')+'">'+(a.ok?'✓':'✗')+'</span><span>'+esc(q.sec)+' · '+'Э'+q.exam+' №'+q.n+' — '+md(q.q)+'</span></summary><div style="margin-top:10px">'+(q.code?'<pre class="code"><code>'+hl(q.code)+'</code></pre>':'')+optsHtml(q,sel,true)+'<p class="small" style="margin:4px 0 0"><b>Ответ: '+q.ans.split('').join(', ')+'.</b> '+md(q.why)+'</p></div></details>'}).join('')+'</div>';
   const r=$('#redo');if(r)r.onclick=()=>{const l=shuf(wrongQs);cfg.mode='train';start(l)};
   $('#home').onclick=()=>{run=null;render()};
