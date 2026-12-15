@@ -1,6 +1,6 @@
 # Android Exam Prep
 
-A browser-based trainer for an Android exam (Kotlin and Jetpack Compose) with two kinds of questions: multiple-select (MSQ) and single-answer tests. It includes 82 MSQ, 30 single-answer questions, 24 flashcards and 31 true/false "trap" statements.
+A browser-based trainer for an Android exam (Kotlin and Jetpack Compose) with two kinds of questions: multiple-select (MSQ) and single-answer tests. It includes 93 MSQ, 38 single-answer questions, 24 flashcards and 31 true/false "trap" statements.
 
 **[Open the live site](https://imankai.github.io/mobile-exam-prep/)**
 
@@ -55,7 +55,7 @@ To use a local server instead, run `npx serve .` (requires Node.js) or the Live 
 Add an object to the `qs` array in `data/data.js`:
 
 ```js
-{"id": "e3-16", "exam": 3, "n": 16, "sec": "Room", "q": "Which statements are true?", "code": null, "opts": ["First", "Second", "Third", "Fourth"], "ans": "AC", "why": "Explanation in Russian."}
+{"id": "e3-27", "exam": 3, "n": 27, "sec": "Room", "q": "Which statements are true?", "code": null, "opts": ["First", "Second", "Third", "Fourth"], "ans": "AC", "why": "Explanation in Russian."}
 ```
 
 | Field | Meaning |
@@ -70,7 +70,7 @@ Add an object to the `qs` array in `data/data.js`:
 | `ans` | Letters of all correct options |
 | `why` | Explanation shown after answering |
 
-A single-answer question uses an `id` like `s1-31`, `"exam": 0`, exactly 5 options and one letter in `ans`.
+A single-answer question uses an `id` like `s1-39`, `"exam": 0`, exactly 5 options and one letter in `ans`.
 
 Wrap inline code in backticks in `q`, `opts` and `why`. New exam numbers and topics appear in the filters automatically.
 
