@@ -24,15 +24,18 @@ for (const q of qs) {
 }
 for (const t of traps) if (t.length !== 3 || (t[1] !== 0 && t[1] !== 1)) fail(`ловушка «${t[0]}»: нужен формат [текст, 0 или 1, пояснение]`);
 for (const c of cards) if (!c.q || !c.a) fail(`карточка ${c.n}: пустой вопрос или ответ`);
-const secs = new Set(qs.map((q) => q.sec));
+const inBook = new Set();
 const chIds = new Set();
 for (const c of chapters) {
   if (chIds.has(c.id)) fail(`учебник: повторяется id главы ${c.id}`);
   chIds.add(c.id);
   if (!c.ru || !c.en || !c.blocks.length) fail(`учебник, глава ${c.id}: нет названия или текста`);
-  for (const s of c.secs) if (!secs.has(s)) fail(`учебник, глава ${c.id}: нет вопросов с темой «${s}»`);
+  if (new Set(c.qs).size !== c.qs.length) fail(`учебник, глава ${c.id}: вопрос указан дважды`);
+  for (const id of c.qs) ids.has(id) ? inBook.add(id) : fail(`учебник, глава ${c.id}: нет вопроса ${id}`);
   for (const b of c.blocks) if (b.t === "code" ? !b.x : !b.ru || !b.en) fail(`учебник, глава ${c.id}: пустой блок или нет перевода`);
 }
+const loose = qs.filter((q) => !inBook.has(q.id)).map((q) => q.id);
+if (loose.length) console.warn(`Внимание: вопросы не привязаны к главам (docs/chapters.json): ${loose.join(", ")}`);
 const single = qs.filter((q) => q.type === "single").length;
 console.log(`Вопросов: ${qs.length} (MSQ: ${qs.length - single}, один ответ: ${single}), карточек: ${cards.length}, ловушек: ${traps.length}, глав учебника: ${chapters.length}`);
 if (bad) { console.error(`Найдено проблем: ${bad}`); process.exit(1); }

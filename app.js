@@ -162,8 +162,8 @@ function viewTraps(){
 const BOOK=(window.TEXTBOOK||{chapters:[]}).chapters;
 const bk={ch:null}; // id открытой главы или null — оглавление
 const BT={
-  ru:{read:'Прочитано',of:'из',mark:'Отметить как прочитанное',marked:'✓ Прочитано',all:'← Оглавление',inside:'В этой главе',quiz:'Проверить себя',next:'Следующая глава →',sure:'Текущая тренировка прервётся. Нажмите ещё раз',lang:'Язык учебника',n:n=>n+' '+plural(n)},
-  en:{read:'Read',of:'of',mark:'Mark as read',marked:'✓ Read',all:'← Contents',inside:'In this chapter',quiz:'Test yourself',next:'Next chapter →',sure:'This will end your current session. Press again',lang:'Textbook language',n:n=>n+(n===1?' question':' questions')}
+  ru:{read:'Прочитано',of:'из',mark:'Отметить как прочитанное',marked:'✓ Прочитано',all:'← Оглавление',inside:'В этой главе',quiz:'Проверить себя (MSQ)',test:'Тест A–E',next:'Следующая глава →',sure:'Текущая тренировка прервётся. Нажмите ещё раз',lang:'Язык учебника',n:n=>n+' '+plural(n)},
+  en:{read:'Read',of:'of',mark:'Mark as read',marked:'✓ Read',all:'← Contents',inside:'In this chapter',quiz:'Test yourself (MSQ)',test:'A–E test',next:'Next chapter →',sure:'This will end your current session. Press again',lang:'Textbook language',n:n=>n+(n===1?' question':' questions')}
 };
 // `код`, **жирный** и *курсив*; внутри кода разметка не действует
 const rich=s=>{const c=[];return esc(s).replace(/`([^`]+)`/g,(m,x)=>'\u0001'+(c.push(x)-1)+'\u0001').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>').replace(/\u0001(\d+)\u0001/g,(m,i)=>'<code>'+c[i]+'</code>')};
@@ -172,7 +172,7 @@ const hlSql=c=>esc(c).replace(SQL,(m,cm,s,nu)=>'<span class="'+(cm?'c':s?'s':nu?
 function blockHtml(b,i){
   const x=b[st.book.lang],at=' data-b="'+i+'"';
   if(b.t==='h')return '<h3'+at+' tabindex="-1">'+rich(x)+'</h3>';
-  if(b.t==='code')return '<pre class="code"'+at+'><code>'+(b.lang==='sql'?hlSql:hl)(b.x)+'</code></pre>';
+  if(b.t==='code')return '<pre class="code"'+at+'><code>'+(b.lang==='sql'?hlSql:hl)(st.book.lang==='en'&&b.en||b.x)+'</code></pre>';
   if(b.t==='table')return '<div class="tbl"'+at+'><table><thead><tr>'+x[0].map(c=>'<th scope="col">'+rich(c)+'</th>').join('')+'</tr></thead><tbody>'+x.slice(1).map(r=>'<tr>'+r.map(c=>'<td>'+rich(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   if(b.t==='p')return '<p'+at+'>'+rich(x)+'</p>';
   return '<'+b.t+at+'>'+x.map(li=>'<li>'+rich(li)+'</li>').join('')+'</'+b.t+'>';
@@ -192,19 +192,19 @@ function viewBook(){
     app.innerHTML='<div lang="'+L+'"><div class="qhead"><span>'+t.read+' '+done+' '+t.of+' '+BOOK.length+'</span>'+lang+'</div><div class="prog"><i style="width:'+(BOOK.length?done/BOOK.length*100:0)+'%"></i></div>'+
     BOOK.map(c=>'<button class="chap" data-ch="'+c.id+'"><span>'+esc(c[L])+'</span>'+(isRead(c)?'<span class="good-t">'+t.marked+'</span>':'')+'</button>').join('')+'</div>';
   }else{
-    const qs=MSQ.filter(q=>c.secs.includes(q.sec)),next=BOOK[BOOK.indexOf(c)+1],read=isRead(c);
+    const own=l=>l.filter(q=>c.qs.includes(q.id)),sets={quiz:own(MSQ),test:own(SINGLES)},next=BOOK[BOOK.indexOf(c)+1],read=isRead(c);
     app.innerHTML='<div lang="'+L+'"><div class="qhead"><button class="btn ghost" id="toc" style="padding:6px 12px">'+t.all+'</button>'+lang+'</div>'+
     '<article class="card book"><h2>'+esc(c[L])+'</h2><details class="inside"><summary>'+t.inside+'</summary>'+c.blocks.map((b,i)=>b.t==='h'?'<button data-go="'+i+'">'+rich(b[L])+'</button>':'').join('')+'</details>'+c.blocks.map(blockHtml).join('')+'</article>'+
-    '<div class="row" style="margin-top:14px">'+(qs.length?'<button class="btn" id="quiz">'+t.quiz+' · '+t.n(qs.length)+'</button>':'')+'<button class="chip" id="read" aria-pressed="'+read+'">'+(read?t.marked:t.mark)+'</button>'+(next?'<button class="btn ghost" id="nextch">'+t.next+'</button>':'')+'</div>'+
+    '<div class="row" style="margin-top:14px">'+Object.keys(sets).map(k=>sets[k].length?'<button class="btn" data-set="'+k+'">'+t[k]+' · '+t.n(sets[k].length)+'</button>':'').join('')+'<button class="chip" id="read" aria-pressed="'+read+'">'+(read?t.marked:t.mark)+'</button>'+(next?'<button class="btn ghost" id="nextch">'+t.next+'</button>':'')+'</div>'+
     '<p class="small">'+t.read+' '+done+' '+t.of+' '+BOOK.length+'</p></div>';
     $('#toc').onclick=()=>openChapter(null);
     $('#read').onclick=()=>{read?delete st.book.read[c.id]:st.book.read[c.id]=true;save();viewBook();$('#read').focus({preventScroll:true})};
     if(next)$('#nextch').onclick=()=>openChapter(next.id);
     app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const e=app.querySelector('[data-b="'+b.dataset.go+'"]');e.scrollIntoView();e.focus({preventScroll:true})});
-    const z=$('#quiz');if(z)z.onclick=()=>{
+    app.querySelectorAll('[data-set]').forEach(z=>z.onclick=()=>{
       if(run&&!run.done&&!z.dataset.sure){z.dataset.sure=1;z.textContent=t.sure;return}
-      cfg.mode='train';setHash('train');start(shuf(qs));window.scrollTo(0,0);
-    };
+      cfg.mode='train';setHash('train');start(shuf(sets[z.dataset.set]));window.scrollTo(0,0);
+    });
   }
   app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
   app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>openChapter(b.dataset.ch));

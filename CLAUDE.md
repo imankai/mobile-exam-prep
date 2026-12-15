@@ -7,9 +7,10 @@
 - `style.css` — стили, светлая и тёмная тема через переменные `:root`.
 - `app.js` — вся логика: вкладки, выбор вопросов, проверка, результат, карточки, ловушки, учебник.
 - `data/data.js` — все данные в `window.DATA`: `qs` (вопросы), `cards`, `traps`.
-- `docs/theory.md` — конспект курса, единственный источник учебника; `docs/theory.en.md` — его перевод (`{{code}}` — место блока кода из русского файла).
+- `docs/theory.md` — конспект курса, единственный источник учебника; `docs/theory.en.md` — его перевод (`{{code}}` — место блока кода из русского файла); `docs/code-comments.en.json` — перевод комментариев внутри кода.
+- `docs/chapters.json` — главы учебника: `id` и список id вопросов для кнопок «Проверить себя (MSQ)» и «Тест A–E». Вопрос может быть в нескольких главах. Новый вопрос нужно добавить сюда.
 - `data/textbook.js` — данные учебника (`window.TEXTBOOK`), вручную не править.
-- `tools/build-textbook.js` — собирает `data/textbook.js` из обоих файлов: `node tools/build-textbook.js`. Глава попадает в учебник, когда у неё есть перевод и запись в `CHAPTERS`.
+- `tools/build-textbook.js` — собирает `data/textbook.js` из файлов `docs/`: `node tools/build-textbook.js`. Глава попадает в учебник, когда у неё есть перевод и запись в `docs/chapters.json`.
 - `tools/check-data.js` — проверка данных: `node tools/check-data.js`.
 
 ## Правила
