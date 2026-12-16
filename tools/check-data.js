@@ -9,13 +9,11 @@ const { chapters } = ctx.window.TEXTBOOK;
 let bad = 0;
 const fail = (m) => { console.error("Ошибка:", m); bad++; };
 const ids = new Set();
-const noExplain = [];
 for (const q of qs) {
   if (ids.has(q.id)) fail(`повторяется id ${q.id}`);
   ids.add(q.id);
   if (!q.q || !q.sec || !q.why) fail(`${q.id}: нет текста, темы или пояснения`);
-  if (!q.explain) noExplain.push(q.id);
-  else if (!Array.isArray(q.explain) || q.explain.length !== q.opts.length) fail(`${q.id}: в explain должно быть ${q.opts.length} пояснений, по одному на вариант`);
+  if (!Array.isArray(q.explain) || q.explain.length !== q.opts.length) fail(`${q.id}: в explain должно быть ${q.opts.length} пояснений, по одному на вариант`);
   else if (q.explain.some((x) => typeof x !== "string" || !x.trim())) fail(`${q.id}: пустое пояснение в explain`);
   if (q.opts.length < 2 || q.opts.length > 6) fail(`${q.id}: должно быть от 2 до 6 вариантов`);
   if (!q.ans) fail(`${q.id}: нет правильных ответов`);
@@ -27,7 +25,6 @@ for (const q of qs) {
   }
   for (const c of q.ans) if ("ABCDEF".indexOf(c) < 0 || "ABCDEF".indexOf(c) >= q.opts.length) fail(`${q.id}: буква ${c} вне вариантов`);
 }
-if (noExplain.length) console.warn(`Внимание: нет explain (${noExplain.length}): ${noExplain.join(", ")}`);
 for (const t of traps) if (t.length !== 3 || (t[1] !== 0 && t[1] !== 1)) fail(`ловушка «${t[0]}»: нужен формат [текст, 0 или 1, пояснение]`);
 for (const c of cards) if (!c.q || !c.a) fail(`карточка ${c.n}: пустой вопрос или ответ`);
 const inBook = new Set();
