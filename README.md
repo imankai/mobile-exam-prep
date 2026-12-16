@@ -1,4 +1,4 @@
-# Android Exam Prep
+# Android Exam Preperation
 
 A browser-based trainer for an Android exam (Kotlin and Jetpack Compose) with two kinds of questions: multiple-select (MSQ) and single-answer tests. It includes 93 MSQ, 38 single-answer questions, 24 flashcards and 31 true/false "trap" statements.
 
