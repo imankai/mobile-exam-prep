@@ -9,7 +9,7 @@ It is a static site in plain HTML, CSS and JavaScript, with no build step and no
 ## Features
 
 - **Trainer** (Тренажёр): filter questions by exam, topic, past mistakes or questions you haven't tried yet.
-  - *Practice mode* explains the answer after each question.
+  - *Practice mode* explains every option after each question.
   - *Exam mode* shows the score and all explanations at the end.
 - **Single-answer tests** (Тесты A–E): five options, one correct. They have their own filter and are not mixed into the MSQ exams.
 - **Beyond the lectures** (Вне лекций): 15 of the questions cover topics that are not in the course materials. They are hidden from all other filters and quizzes and open with their own button; ones you get wrong also appear among past mistakes.
@@ -56,7 +56,7 @@ To use a local server instead, run `npx serve .` (requires Node.js) or the Live 
 Add an object to the `qs` array in `data/data.js`:
 
 ```js
-{"id": "e3-27", "exam": 3, "n": 27, "sec": "Room", "q": "Which statements are true?", "code": null, "opts": ["First", "Second", "Third", "Fourth"], "ans": "AC", "why": "Explanation in Russian."}
+{"id": "e3-27", "exam": 3, "n": 27, "sec": "Room", "q": "Which statements are true?", "code": null, "opts": ["First", "Second", "Third", "Fourth"], "ans": "AC", "explain": ["Why A is correct", "Why B is wrong", "Why C is correct", "Why D is wrong"], "why": "Main idea. Как запомнить: a memory tip."}
 ```
 
 | Field | Meaning |
@@ -70,11 +70,12 @@ Add an object to the `qs` array in `data/data.js`:
 | `code` | Code snippet, or `null` |
 | `opts` | 2 to 6 answer options |
 | `ans` | Letters of all correct options |
-| `why` | Explanation shown after answering |
+| `explain` | Array with one explanation per option, in the same order, in Russian: why it is correct or not |
+| `why` | Summary in Russian: the main idea, then a memory tip that starts with `Как запомнить:` |
 
 A single-answer question uses an `id` like `s1-39`, `"exam": 0`, exactly 5 options and one letter in `ans`.
 
-Wrap inline code in backticks in `q`, `opts` and `why`. New exam numbers and topics appear in the filters automatically.
+Wrap inline code in backticks in `q`, `opts`, `explain` and `why`. New exam numbers and topics appear in the filters automatically.
 
 Do not change existing IDs, because saved progress depends on them.
 

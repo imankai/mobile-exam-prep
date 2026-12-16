@@ -61,10 +61,16 @@ pre.code code{background:none;padding:0;font-size:inherit}
 .opt.bad{border-color:var(--bad);background:var(--badsoft)}
 .opt.bad .tag{background:var(--bad);color:var(--bg)}
 .opt:disabled{cursor:default}
+.ex{margin:-2px 0 16px 14px;padding:2px 0 2px 12px;border-left:3px solid var(--line);font-size:.93rem;overflow-wrap:anywhere}
+.ex b{color:var(--mute)}
+.ex.yes{border-color:var(--ok)}.ex.yes b{color:var(--ok)}
+.ex.no{border-color:var(--bad)}.ex.no b{color:var(--bad)}
 .verdict{border-radius:10px;padding:12px 14px;margin:14px 0 8px;font-weight:600}
 .verdict.good{background:var(--oksoft);color:var(--ok)}
 .verdict.fail{background:var(--badsoft);color:var(--bad)}
 .why{font-weight:400;color:var(--ink);margin-top:4px}
+.why p,.sum p{margin:6px 0 0;overflow-wrap:anywhere}
+.sum{background:var(--bg);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:.95rem}
 .ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;margin:4px auto 10px;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0)}
 .ring span{width:92px;height:92px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:1.6rem;font-weight:800}
 details.rv{border-top:1px solid var(--line);padding:10px 0}

@@ -80,12 +80,16 @@ function start(list){
 }
 const isOk=(q,sel)=>{const a=new Set(q.ans.split(''));return a.size===sel.size&&[...a].every(x=>sel.has(x))};
 
+// пояснение под вариантом: зелёное — верный, красное — выбран зря, серое — неверный и не выбран
+const exHtml=(q,i,right,on)=>q.explain?'<p class="ex'+(right?' yes':on?' no':'')+'"><b>'+(right?'Почему верно.':'Почему неверно.')+'</b> '+md(q.explain[i])+'</p>':'';
+// итог: главная идея и с новой строки подсказка «Как запомнить»
+const whyHtml=q=>md(q.why).replace('Как запомнить:','</p><p><b>Как запомнить:</b>').replace(/^/,'<p>')+'</p>';
 function optsHtml(q,sel,checked){
   const a=new Set(q.ans.split('')),one=isSingle(q);
   return q.opts.map((t,i)=>{
     const L=LET[i],on=sel.has(L);let cls='opt',tag='';
     if(checked){if(a.has(L)&&on){cls+=' ok';tag='верно'}else if(a.has(L)){cls+=one?' ok':' miss';tag=one?'верный ответ':'пропущено'}else if(on){cls+=' bad';tag=one?'неверно':'лишнее'}}
-    return '<button class="'+cls+'" role="'+(one?'radio':'checkbox')+'" aria-checked="'+on+'" data-l="'+L+'"'+(checked?' disabled':'')+'><span class="ltr">'+L+'</span><span class="tx">'+md(t)+'</span>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</button>';
+    return '<button class="'+cls+'" role="'+(one?'radio':'checkbox')+'" aria-checked="'+on+'" data-l="'+L+'"'+(checked?' disabled':'')+'><span class="ltr">'+L+'</span><span class="tx">'+md(t)+'</span>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</button>'+(checked?exHtml(q,i,a.has(L),on):'');
   }).join('');
 }
 function qBody(q){return '<p class="qtext">'+md(q.q)+'</p>'+(q.code?'<pre class="code"><code>'+hl(q.code)+'</code></pre>':'')}
@@ -97,7 +101,7 @@ function viewQ(){
   const miss=[...a].filter(x=>!run.sel.has(x)).length,extra=[...run.sel].filter(x=>!a.has(x)).length;
   app.innerHTML='<div class="qhead"><span>Вопрос '+(run.i+1)+' из '+n+' · '+esc(q.sec)+' · '+qName(q)+'</span><span class="qbtns"><button class="chip" id="mark" aria-pressed="'+marked+'">'+(marked?'★ Отмечено':'☆ Отметить')+'</button><button class="btn ghost" id="quit" style="padding:6px 12px">Выйти</button></span></div>'+
   '<div class="prog"><i style="width:'+(run.i/n*100)+'%"></i></div><div class="card">'+qBody(q)+'<p class="hint">'+(isSingle(q)?'Выберите один вариант':'Отметьте все верные варианты')+'. Клавиши A–'+LET[q.opts.length-1]+(isSingle(q)?' выбирают':' отмечают')+', Enter — дальше.</p><div role="'+(isSingle(q)?'radiogroup':'group')+'" aria-label="Варианты ответа">'+optsHtml(q,run.sel,run.checked)+'</div>'+
-  (run.checked?'<div class="verdict '+(ok?'good':'fail')+'">'+(ok?'Верно.':'Неверно. Правильный ответ: '+q.ans.split('').join(', ')+(isSingle(q)?'':(miss?' · пропущено: '+miss:'')+(extra?' · лишних: '+extra:'')))+'<div class="why">'+md(q.why)+'</div></div>':'')+
+  (run.checked?'<div class="verdict '+(ok?'good':'fail')+'">'+(ok?'Верно.':'Неверно. Правильный ответ: '+q.ans.split('').join(', ')+(isSingle(q)?'':(miss?' · пропущено: '+miss:'')+(extra?' · лишних: '+extra:'')))+'<div class="why">'+whyHtml(q)+'</div></div>':'')+
   '<div class="row" style="margin-top:12px"><button class="btn" id="next"'+(run.checked||run.sel.size?'':' disabled')+'>'+(run.checked?(run.i+1<n?'Дальше':'Результат'):(run.mode==='exam'?(run.i+1<n?'Ответить и дальше':'Завершить'):'Проверить'))+'</button></div></div>';
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>toggle(b.dataset.l));
   $('#next').onclick=advance;
@@ -126,7 +130,7 @@ function viewResult(){
   const wrongQs=run.list.filter((q,i)=>!(run.answers[i]&&run.answers[i].ok));
   app.innerHTML='<div class="card" style="text-align:center"><div class="ring" style="--p:'+p+'"><span>'+p+'%</span></div><h2>'+good+' из '+n+' верно</h2><p class="small">'+(run.list.every(isSingle)?'В каждом вопросе один верный вариант.':'Засчитывается только ответ, где отмечены все верные варианты и ни одного лишнего.')+' Время: ~'+mins+' мин.</p><div class="row" style="justify-content:center;margin-top:12px">'+(wrongQs.length?'<button class="btn" id="redo">Повторить ошибки ('+wrongQs.length+')</button>':'')+(markedQs.length?'<button class="btn" id="redomark">Пройти отмеченные ('+markedQs.length+')</button>':'')+'<button class="btn ghost" id="home">В начало</button></div></div>'+
   '<div class="card"><h2>По темам</h2>'+topicsHtml()+'</div>'+
-  '<div class="card"><h2>Разбор</h2>'+run.list.map((q,i)=>{const a=run.answers[i]||{sel:[],ok:false};const sel=new Set(a.sel);return '<details class="rv"'+(a.ok?'':' open')+'><summary><span class="st '+(a.ok?'good-t':'bad-t')+'">'+(a.ok?'✓':'✗')+'</span><span>'+(run.marks.has(q.id)?'<span title="Отмечено">★</span> ':'')+esc(q.sec)+' · '+(isSingle(q)?'Тест':'Э'+q.exam)+' №'+q.n+' — '+md(q.q)+'</span></summary><div style="margin-top:10px">'+(q.code?'<pre class="code"><code>'+hl(q.code)+'</code></pre>':'')+optsHtml(q,sel,true)+'<p class="small" style="margin:4px 0 0"><b>Ответ: '+q.ans.split('').join(', ')+'.</b> '+md(q.why)+'</p></div></details>'}).join('')+'</div>';
+  '<div class="card"><h2>Разбор</h2>'+run.list.map((q,i)=>{const a=run.answers[i]||{sel:[],ok:false};const sel=new Set(a.sel);return '<details class="rv"'+(a.ok?'':' open')+'><summary><span class="st '+(a.ok?'good-t':'bad-t')+'">'+(a.ok?'✓':'✗')+'</span><span>'+(run.marks.has(q.id)?'<span title="Отмечено">★</span> ':'')+esc(q.sec)+' · '+(isSingle(q)?'Тест':'Э'+q.exam)+' №'+q.n+' — '+md(q.q)+'</span></summary><div style="margin-top:10px">'+(q.code?'<pre class="code"><code>'+hl(q.code)+'</code></pre>':'')+optsHtml(q,sel,true)+'<div class="sum"><b>Ответ: '+q.ans.split('').join(', ')+'.</b>'+whyHtml(q)+'</div></div></details>'}).join('')+'</div>';
   const redo=l=>{cfg.mode='train';start(shuf(l))};
   const r=$('#redo');if(r)r.onclick=()=>redo(wrongQs);
   const rm=$('#redomark');if(rm)rm.onclick=()=>redo(markedQs);
